@@ -1,0 +1,2707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marginalia — a word notebook</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgcng9IjUiIGZpbGw9IiMxRTJBM0EiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNC4yLDQuMikgc2NhbGUoMC42NSkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0VGRTJDNCIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CjxwYXRoIGQ9Ik0yIDNoNmE0IDQgMCAwIDEgNCA0djE0YTMgMyAwIDAgMC0zLTNIMnoiLz4KPHBhdGggZD0iTTIyIDNoLTZhNCA0IDAgMCAwLTQgNHYxNGEzIDMgMCAwIDEgMy0zaDd6Ii8+CjwvZz4KPC9zdmc+">
+
+<!-- PWA: installable app metadata -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#1E2A3A">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Marginalia">
+<style>
+  :root{
+    --paper: #F2F0EA;
+    --card: #FFFEFB;
+    --ink: #1E2A3A;
+    --ink-soft: #5B6472;
+    --ink-faint: #9198A3;
+    --amber: #B9862A;
+    --amber-soft: #EFE2C4;
+    --teal: #2F6B62;
+    --teal-soft: #DCE9E6;
+    --rule: #DAD5C8;
+    --rule-strong: #C7C0AF;
+    --danger: #A8432F;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(30,42,58,0.06), 0 4px 14px rgba(30,42,58,0.05);
+  }
+  /* Ink — refined dark theme: deeper near-navy base, warmer off-white text,
+     softened gold instead of a loud amber so long reading is easier on the eyes. */
+  body.theme-dark{
+    --paper: #14171D;
+    --card: #1E222B;
+    --ink: #ECE9E1;
+    --ink-soft: #ABB1BC;
+    --ink-faint: #6B7280;
+    --amber: #E3B463;
+    --amber-soft: #3D3320;
+    --teal: #7FC4B8;
+    --teal-soft: #1B3833;
+    --rule: #2A2F3A;
+    --rule-strong: #3A4150;
+    --danger: #E2796B;
+    --shadow: 0 2px 4px rgba(0,0,0,0.35), 0 8px 20px rgba(0,0,0,0.35);
+  }
+  body.theme-dark .sidebar{ background: linear-gradient(180deg, #191D24 0%, var(--paper) 140px); }
+
+  /* Sepia — warm, aged-paper reading theme */
+  body.theme-sepia{
+    --paper: #F4ECDC;
+    --card: #FBF6EA;
+    --ink: #3B2F22;
+    --ink-soft: #6B5D4A;
+    --ink-faint: #9C8D77;
+    --amber: #A8672B;
+    --amber-soft: #E8D3AE;
+    --teal: #5C7A63;
+    --teal-soft: #DCE4D7;
+    --rule: #E0D3B8;
+    --rule-strong: #CBB98F;
+    --danger: #A83B2B;
+    --shadow: 0 1px 2px rgba(59,47,34,0.08), 0 4px 14px rgba(59,47,34,0.08);
+  }
+  body.theme-sepia .sidebar{ background: linear-gradient(180deg, #F0E6D0 0%, var(--paper) 140px); }
+
+  /* Slate — cool, calm light theme (blue-gray instead of warm paper) */
+  body.theme-slate{
+    --paper: #EEF1F5;
+    --card: #FFFFFF;
+    --ink: #1B2733;
+    --ink-soft: #52606D;
+    --ink-faint: #8996A3;
+    --amber: #4C6FA5;
+    --amber-soft: #DCE5F2;
+    --teal: #2F6B62;
+    --teal-soft: #D9E9E6;
+    --rule: #D7DEE6;
+    --rule-strong: #C1CBD6;
+    --danger: #B23A2E;
+    --shadow: 0 1px 2px rgba(27,39,51,0.06), 0 4px 14px rgba(27,39,51,0.05);
+  }
+  body.theme-slate .sidebar{ background: linear-gradient(180deg, #E4E9EF 0%, var(--paper) 140px); }
+
+  *{ box-sizing: border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+  }
+  ::selection{ background: var(--amber-soft); }
+
+  .app{
+    display:grid;
+    grid-template-columns: 340px 1fr;
+    height:100vh;
+    height:100dvh;
+  }
+  @media (max-width: 820px){
+    .app{ grid-template-columns: 1fr; }
+    .app .sidebar{ display:flex; }
+    .app .sidebar.detail-open{ display:none; }
+    .app .main{ display:none; }
+    .app .main.detail-open{ display:flex; }
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    border-right:1px solid var(--rule);
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    height:100vh;
+    height:100dvh;
+    background: linear-gradient(180deg, #F6F4EF 0%, var(--paper) 140px);
+  }
+  .brand{
+    padding: 22px 20px 14px;
+    border-bottom:1px solid var(--rule);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .brand-text h1{
+    font-family:Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    font-optical-sizing:auto;
+    font-weight:600;
+    font-size: 26px;
+    margin:0 0 2px;
+    letter-spacing: -0.01em;
+  }
+  .brand-text p{
+    margin:0;
+    font-size:12.5px;
+    color: var(--ink-soft);
+    letter-spacing: .01em;
+  }
+  .theme-toggle{
+    border:1px solid var(--rule-strong);
+    background: var(--card);
+    color: var(--ink-soft);
+    width:32px; height:32px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:15px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .theme-toggle:hover{ border-color: var(--teal); color: var(--teal); }
+
+  .stats-bar{
+    display:flex;
+    gap:14px;
+    padding: 10px 20px;
+    border-bottom:1px solid var(--rule);
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .stats-bar strong{ color: var(--ink); font-weight:600; }
+  .stats-bar .stat{ display:flex; align-items:center; gap:5px; }
+
+  .toolbar{
+    padding: 14px 16px 10px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .search-row{ display:flex; gap:8px; flex-wrap:wrap; }
+  .search-row input{
+    flex:1;
+    min-width:120px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border:1px solid var(--rule-strong);
+    background: var(--card);
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .search-row input:focus{ outline:2px solid var(--teal); outline-offset:1px; }
+
+  .btn{
+    border:none;
+    cursor:pointer;
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight:600;
+    border-radius: 8px;
+    transition: transform .08s ease, background .15s ease;
+  }
+  .btn:active{ transform: translateY(1px); }
+  .btn-primary{
+    background: var(--ink);
+    color: #F7F5EF;
+    padding: 9px 14px;
+    font-size: 13.5px;
+    white-space:nowrap;
+  }
+  .btn-primary:hover{ background:#2C3B50; }
+  .btn-ghost{
+    background: transparent;
+    color: var(--ink-soft);
+    border:1px solid var(--rule-strong);
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+  .btn-ghost:hover{ border-color: var(--ink-soft); color:var(--ink); }
+  .btn-ghost.active{
+    background: var(--teal-soft);
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+
+  .sort-row{ display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
+  .btn-group{ display:flex; gap:6px; }
+
+  .tag-filter-row{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    padding: 2px 0 4px;
+  }
+  .tag-chip{
+    border:1px solid var(--rule-strong);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight:600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor:pointer;
+  }
+  .tag-chip:hover{ border-color: var(--teal); color: var(--teal); }
+  .tag-chip.active{ background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  .list-wrap{
+    flex:1;
+    display:flex;
+    min-height:0;
+  }
+  .thumb-rail{
+    width: 22px;
+    padding: 4px 0;
+    display:flex;
+    flex-direction:column;
+    border-right:1px solid var(--rule);
+  }
+  .thumb-rail button{
+    flex:1;
+    border:none;
+    background:transparent;
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    color: var(--ink-faint);
+    cursor:pointer;
+    padding:0;
+  }
+  .thumb-rail button.has-entries{ color: var(--ink-soft); font-weight:600; }
+  .thumb-rail button.has-entries:hover{ color: var(--teal); background: var(--teal-soft); }
+  .thumb-rail.hidden{ visibility:hidden; width:0; }
+
+  .word-list{
+    flex:1;
+    overflow-y:auto;
+    padding: 4px 0 90px;
+  }
+  .letter-heading{
+    position:sticky;
+    top:0;
+    background: var(--paper);
+    font-family:Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    font-size: 12px;
+    font-weight:600;
+    color: var(--amber);
+    padding: 8px 16px 4px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    z-index:1;
+  }
+  .word-card{
+    margin: 4px 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border:1px solid transparent;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .word-card:hover{ border-color: var(--rule-strong); }
+  .word-card.selected{ border-color: var(--teal); background: var(--teal-soft); }
+  .word-card .drag-handle{
+    cursor:grab;
+    color: var(--ink-faint);
+    font-size:14px;
+    line-height:1;
+    padding-right:2px;
+  }
+  .reorder-arrows{
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+  }
+  .reorder-arrows button{
+    border:none;
+    background:transparent;
+    color: var(--ink-faint);
+    cursor:pointer;
+    font-size:11px;
+    line-height:1;
+    padding:4px 5px;
+    border-radius:4px;
+  }
+  .reorder-arrows button:hover:not(:disabled){ background: var(--teal-soft); color: var(--teal); }
+  .reorder-arrows button:disabled{ opacity:.25; cursor:default; }
+  .word-card-main{ flex:1; min-width:0; }
+  .word-card .w{
+    font-family:Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    font-weight:600;
+    font-size:16px;
+  }
+  .word-card .snippet{
+    font-size:12px;
+    color: var(--ink-soft);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .card-tags{
+    display:flex;
+    gap:4px;
+    margin-top:3px;
+    flex-wrap:wrap;
+  }
+  .card-tags .pill{
+    font-size:9.5px;
+    font-weight:600;
+    color: var(--amber);
+    background: var(--amber-soft);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .word-card.drag-over{ box-shadow: 0 -2px 0 var(--amber) inset; }
+
+  .empty-list{
+    padding: 30px 22px;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    line-height:1.5;
+  }
+
+  /* ---------- Main panel ---------- */
+  .main{
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    height:100vh;
+    height:100dvh;
+  }
+  .main-scroll{
+    flex:1;
+    overflow-y:auto;
+    padding: 40px 56px 80px;
+  }
+  @media (max-width:820px){ .main-scroll{ padding: 20px 20px 80px; } }
+
+  .back-btn{
+    display:none;
+    margin: 10px 14px 0;
+  }
+  @media (max-width:820px){ .back-btn{ display:inline-block; } }
+
+  .empty-state{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color: var(--ink-soft);
+    gap:10px;
+    padding: 40px;
+  }
+  .empty-state .mark{
+    font-family:Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    font-size: 44px;
+    color: var(--rule-strong);
+  }
+  .empty-state h2{
+    font-family:Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    font-weight:500;
+    color: var(--ink);
+    margin:0;
+  }
+  .empty-state p{ max-width: 360px; margin:0; font-size:13.5px; line-height:1.6; }
+
+  .entry-header{ margin-bottom: 26px; }
+  .entry-header .headword{
+    font-family:Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    font-weight:600;
+    font-size: 46px;
+    line-height:1.05;
+    letter-spacing:-0.01em;
+  }
+  .entry-header .phonetic{
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--amber);
+    font-size: 15px;
+    margin-top: 4px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .play-btn{
+    border:1px solid var(--rule-strong);
+    background: var(--card);
+    color: var(--teal);
+    width:26px; height:26px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:11px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .play-btn:hover{ border-color: var(--teal); background: var(--teal-soft); }
+  .entry-tags{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .entry-tags .pill{
+    font-size:11px;
+    font-weight:600;
+    color: var(--amber);
+    background: var(--amber-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .related-forms{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .related-forms .label{
+    font-size:11px;
+    color: var(--ink-faint);
+    margin-right:2px;
+  }
+  .related-pill{
+    font-size:11px;
+    font-weight:600;
+    color: var(--teal);
+    background: var(--teal-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    border:none;
+    cursor:pointer;
+  }
+  .related-pill:hover{ background: var(--teal); color:#fff; }
+  .syn-ant{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top: 5px;
+    line-height:1.5;
+  }
+  .syn-ant b{ color: var(--ink-soft); font-weight:600; }
+  .entry-actions{
+    display:flex;
+    gap:8px;
+    margin-top: 16px;
+  }
+
+  .section-label{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color: var(--ink-faint);
+    margin: 30px 0 12px;
+  }
+
+  .meaning{
+    display:flex;
+    gap:14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .meaning:last-child{ border-bottom:none; }
+  .meaning .num{
+    font-family:Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    font-weight:600;
+    color: var(--ink-faint);
+    font-size:15px;
+    width: 20px;
+    flex-shrink:0;
+  }
+  .meaning .pos{
+    display:inline-block;
+    font-size: 10.5px;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color: var(--teal);
+    background: var(--teal-soft);
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin-bottom:5px;
+  }
+  .meaning .def{ font-size: 15px; line-height:1.55; }
+
+  .example-card{
+    position:relative;
+    background: var(--card);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-style: italic;
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height:1.5;
+    box-shadow: var(--shadow);
+  }
+  .no-examples{
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    font-style: italic;
+    padding: 6px 0;
+  }
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(30,42,58,0.35);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding: 5vh 16px;
+    overflow-y:auto;
+    z-index: 50;
+  }
+  .modal{
+    background: var(--card);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 560px;
+    box-shadow: 0 20px 60px rgba(20,28,40,0.25);
+    padding: 26px 28px 24px;
+  }
+  .modal h3{
+    font-family:Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    font-weight:600;
+    font-size:22px;
+    margin: 0 0 16px;
+  }
+  .field-label{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color: var(--ink-faint);
+    margin: 16px 0 6px;
+  }
+  .field-label:first-of-type{ margin-top:0; }
+  .lookup-row{ display:flex; gap:8px; }
+  .lookup-row input{
+    flex:1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border:1px solid var(--rule-strong);
+    font-size: 16px;
+    font-family:Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+  }
+  .lookup-row input:focus{ outline:2px solid var(--teal); outline-offset:1px; }
+  .phonetic-input{
+    width:100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border:1px solid var(--rule-strong);
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    color: var(--amber);
+  }
+  .status-line{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top:8px;
+    min-height: 16px;
+  }
+  .status-line.error{ color: var(--danger); }
+
+  .candidate{
+    display:flex;
+    gap:10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items:flex-start;
+  }
+  .candidate:last-child{ border-bottom:none; }
+  .candidate input[type=checkbox]{ margin-top:4px; accent-color: var(--teal); }
+  .candidate textarea{
+    flex:1;
+    resize:vertical;
+    min-height: 40px;
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13.5px;
+    border:1px solid var(--rule-strong);
+    border-radius:6px;
+    padding:6px 8px;
+    color: var(--ink);
+  }
+  .candidate .pos-tag{
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color: var(--teal);
+    display:block;
+    margin-bottom:3px;
+  }
+  .candidate-remove{
+    background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:16px;padding:4px;
+  }
+  .candidate-remove:hover{ color: var(--danger); }
+
+  .link-btn{
+    background:none;
+    border:none;
+    color: var(--teal);
+    font-weight:600;
+    font-size: 12.5px;
+    cursor:pointer;
+    padding: 6px 0;
+  }
+  .link-btn:hover{ text-decoration:underline; }
+
+  .example-input-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:8px;
+    align-items:flex-start;
+  }
+  .example-input-row textarea{
+    flex:1;
+    min-height: 40px;
+    resize:vertical;
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13.5px;
+    border:1px solid var(--rule-strong);
+    border-radius:6px;
+    padding:8px 10px;
+  }
+  .mic-btn{
+    border:1px solid var(--rule-strong);
+    background: var(--card);
+    color: var(--ink-soft);
+    width:34px; height:34px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    flex-shrink:0;
+  }
+  .mic-btn:hover{ border-color: var(--teal); color: var(--teal); }
+  .mic-btn.listening{ background: var(--danger); border-color: var(--danger); color:#fff; animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.55; } }
+
+  .theme-grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:10px;
+    margin-top:4px;
+  }
+  .theme-option{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    padding:14px 10px;
+    border:1.5px solid var(--rule-strong);
+    border-radius:12px;
+    background: var(--card);
+    cursor:pointer;
+  }
+  .theme-option:hover{ border-color: var(--teal); }
+  .theme-option.active{ border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-soft); }
+  .theme-swatch{
+    width:48px; height:48px;
+    border-radius:50%;
+    border:1px solid rgba(0,0,0,0.08);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+  }
+  .theme-swatch .dot{
+    width:9px; height:9px;
+    border-radius:50%;
+  }
+  .theme-name{ font-size:12.5px; font-weight:600; color: var(--ink); }
+
+  .tags-input{
+    width:100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border:1px solid var(--rule-strong);
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .field-hint{ font-size:11.5px; color: var(--ink-faint); margin-top:4px; }
+
+  .modal-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .modal-actions .right{ display:flex; gap:8px; }
+
+  .spinner{
+    width:14px; height:14px;
+    border: 2px solid var(--rule-strong);
+    border-top-color: var(--teal);
+    border-radius:50%;
+    display:inline-block;
+    animation: spin .7s linear infinite;
+    vertical-align:middle;
+    margin-right:6px;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .toast{
+    position:fixed;
+    bottom: 22px;
+    left:50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color:#F7F5EF;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: var(--shadow);
+    z-index: 100;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .2s ease;
+  }
+  .toast.show{ opacity:1; }
+
+  .fatal-error{
+    position:fixed; top:0; left:0; right:0;
+    background:#A8432F; color:#fff;
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size:12px;
+    padding:10px 14px;
+    z-index:9999;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; transition: none !important; }
+  }
+
+  /* ---------- Review mode ---------- */
+  .review-overlay{
+    position:fixed; inset:0;
+    background: var(--paper);
+    z-index: 60;
+    display:flex;
+    flex-direction:column;
+  }
+  .review-topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 14px 20px;
+    border-bottom:1px solid var(--rule);
+    flex-shrink:0;
+  }
+  .review-counter{
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size:13px;
+    color: var(--ink-soft);
+  }
+  .review-stage{
+    flex:1;
+    display:flex;
+    align-items:center;
+    min-height:0;
+    padding: 10px 8px;
+    gap: 6px;
+  }
+  .review-nav{
+    flex-shrink:0;
+    width:40px; height:40px;
+    border-radius:50%;
+    border:1px solid var(--rule-strong);
+    background: var(--card);
+    color: var(--ink-soft);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .review-nav:hover:not(:disabled){ border-color: var(--teal); color: var(--teal); }
+  .review-nav:disabled{ opacity:.3; cursor:default; }
+  .review-card-wrap{
+    flex:1;
+    min-width:0;
+    height:100%;
+    overflow-y:auto;
+    display:flex;
+    justify-content:center;
+  }
+  .review-card{
+    max-width: 560px;
+    width:100%;
+    padding: 30px 24px 50px;
+  }
+  .review-hint{
+    text-align:center;
+    font-size:11.5px;
+    color: var(--ink-faint);
+    padding: 8px 0 14px;
+    flex-shrink:0;
+  }
+  @media (max-width: 600px){
+    .review-nav{ display:none; }
+    .review-card{ padding: 16px 16px 40px; }
+  }
+
+  /* ---------- Phone-tier refinements ---------- */
+  @media (max-width: 600px){
+    .brand{ padding: 14px 16px 10px; }
+    .brand h1{ font-size: 22px; }
+    .brand p{ font-size: 12px; }
+
+    .toolbar{ padding: 10px 12px 8px; gap:8px; }
+    .sort-row{ flex-wrap: wrap; }
+
+    /* Prevent iOS Safari from zooming in on focus by keeping inputs at 16px+ */
+    .search-row input,
+    .phonetic-input,
+    .lookup-row input,
+    .candidate textarea,
+    .example-input-row textarea{
+      font-size: 16px;
+    }
+
+    .btn-primary, .btn-ghost{ padding: 10px 13px; }
+
+    /* A 26-letter vertical rail is too fine a target on a phone; rely on
+       scrolling + sticky letter headings instead. */
+    .thumb-rail{ display:none; }
+
+    .word-card{ padding: 12px 12px; }
+    .word-card .w{ font-size: 16.5px; }
+    .reorder-arrows button{ padding: 6px 7px; font-size:12px; }
+
+    .main-scroll{ padding: 18px 16px 90px; }
+    .entry-header .headword{ font-size: 32px; }
+    .entry-actions .btn-ghost{ flex:1; text-align:center; }
+
+    .meaning .def{ font-size: 14.5px; }
+    .example-card{ font-size: 14px; }
+
+    /* Full-bleed modal: easier to work with one-handed than a floating card */
+    .overlay{ padding: 0; align-items: stretch; }
+    .modal{
+      max-width: none;
+      width: 100%;
+      min-height: 100%;
+      border-radius: 0;
+      padding: 20px 16px 24px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-text">
+        <h1>Marginalia</h1>
+        <p>Your own dictionary, with notes in the margins.</p>
+      </div>
+      <button class="theme-toggle" id="themeToggleBtn" title="Change theme" aria-label="Change theme"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z"/></svg></button>
+      <button class="theme-toggle" id="settingsBtn" title="Gemini API key settings" aria-label="Settings" style="margin-left:6px;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </div>
+    <div class="stats-bar" id="statsBar"></div>
+    <div class="toolbar">
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Search words, meanings, examples…">
+        <button class="btn btn-primary" id="addWordBtn">+ Word</button>
+        <button class="btn btn-ghost" id="quickAddBtn" title="Fast capture: just the word and an example. Shortcut: press Q" style="display:inline-flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Quick</button>
+      </div>
+      <button class="btn btn-ghost" id="reviewBtn" style="width:100%; display:flex; align-items:center; justify-content:center; gap:6px;" title="Flip through your words one at a time"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Review words</button>
+      <div class="sort-row">
+        <div class="btn-group">
+          <button class="btn btn-ghost active" id="sortAlphaBtn" data-sort="alpha">A – Z</button>
+          <button class="btn btn-ghost" id="sortCustomBtn" data-sort="custom">My order</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-ghost" id="exportBtn" title="Download all your words as a file">Export</button>
+          <button class="btn btn-ghost" id="importBtn" title="Load words from a previously exported file">Import</button>
+          <input type="file" id="importFileInput" accept="application/json" style="display:none">
+          <input type="file" id="srtFileInput" accept=".srt" style="display:none">
+        </div>
+      </div>
+      <div class="tag-filter-row" id="tagFilterRow"></div>
+    </div>
+    <div class="list-wrap">
+      <div class="thumb-rail" id="thumbRail"></div>
+      <div class="word-list" id="wordList"></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="main">
+    <button class="btn btn-ghost back-btn" id="backBtn">← Back to list</button>
+    <div class="main-scroll" id="mainScroll">
+      <div class="empty-state">
+        <div class="mark">§</div>
+        <h2>Nothing selected yet</h2>
+        <p>Add a word you picked up from a film or a conversation — Marginalia will look up its meaning, and you keep the sentence that made it stick.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Icons (inline SVG, no external dependency) ---------------- */
+  const ICON = {
+    moon: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+    sun: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+    gear: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    mic: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`,
+    refresh: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
+    play: `<svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+    bolt: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+    chevronUp: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
+    chevronDown: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+    grip: `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>`,
+    chevronLeft: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+    chevronRight: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+    close: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+    palette: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z"/></svg>`,
+    layers: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`
+  };
+
+  function showFatalError(msg){
+    let el = document.getElementById('fatalError');
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'fatalError';
+      el.className = 'fatal-error';
+      document.body.prepend(el);
+    }
+    el.textContent = 'Something broke: ' + msg;
+  }
+  window.addEventListener('error', e => showFatalError(e.message));
+  window.addEventListener('unhandledrejection', e => showFatalError(String(e.reason)));
+
+  /* ---------------- State ---------------- */
+  let entries = [];
+  let sortMode = 'alpha';
+  let selectedId = null;
+  let searchTerm = '';
+  let editingId = null; // null = adding new
+  let candidateMeanings = []; // {partOfSpeech, definition, synonyms, antonyms, checked}
+  let draftExamples = []; // strings
+  let draftAudioUrl = '';
+  let draftRelatedForms = [];
+  let draggingId = null;
+  let activeTagFilter = null;
+  let themeName = 'paper'; // 'paper' | 'theme-dark' | 'theme-sepia' | 'theme-slate'
+  let geminiApiKey = '';
+  let geminiModel = '';
+  let reviewList = [];
+  let reviewIndex = 0;
+
+  const STORAGE_KEY = 'entries';
+  const SETTINGS_KEY = 'settings';
+  const LOCAL_ENTRIES_KEY = 'marginalia_entries';
+  const LOCAL_SETTINGS_KEY = 'marginalia_settings';
+
+  /* ---------------- Storage ----------------
+     Three tiers, tried in order:
+       1. window.storage  — available only inside Claude's own preview pane.
+       2. localStorage    — used when this file is opened directly in a
+                             browser (downloaded / self-hosted). Saves right
+                             on this device, no account or internet needed.
+       3. in-memory only  — last resort if both are blocked.
+  */
+  const hasClaudeStorage = typeof window.storage !== 'undefined' && window.storage !== null;
+
+  let hasLocalStorage = false;
+  try{
+    const testKey = '__marginalia_test__';
+    window.localStorage.setItem(testKey, '1');
+    window.localStorage.removeItem(testKey);
+    hasLocalStorage = true;
+  }catch(e){ hasLocalStorage = false; }
+
+  const hasAnyStorage = hasClaudeStorage || hasLocalStorage;
+
+  async function loadAll(){
+    if(hasClaudeStorage){
+      try{
+        const res = await window.storage.get(STORAGE_KEY, false);
+        entries = res ? JSON.parse(res.value) : [];
+      }catch(e){ entries = []; }
+      try{
+        const s = await window.storage.get(SETTINGS_KEY, false);
+        if(s){ const parsed = JSON.parse(s.value); sortMode = parsed.sortMode || 'alpha'; themeName = parsed.themeName || (parsed.darkMode ? 'theme-dark' : 'paper'); geminiApiKey = parsed.geminiApiKey || ''; geminiModel = parsed.geminiModel || ''; }
+      }catch(e){ /* no settings yet */ }
+      normalizeEntries();
+      return;
+    }
+    if(hasLocalStorage){
+      try{
+        const raw = window.localStorage.getItem(LOCAL_ENTRIES_KEY);
+        entries = raw ? JSON.parse(raw) : [];
+      }catch(e){ entries = []; }
+      try{
+        const raw = window.localStorage.getItem(LOCAL_SETTINGS_KEY);
+        if(raw){ const parsed = JSON.parse(raw); sortMode = parsed.sortMode || 'alpha'; themeName = parsed.themeName || (parsed.darkMode ? 'theme-dark' : 'paper'); geminiApiKey = parsed.geminiApiKey || ''; geminiModel = parsed.geminiModel || ''; }
+      }catch(e){ /* no settings yet */ }
+      normalizeEntries();
+      return;
+    }
+    entries = [];
+  }
+
+  function normalizeEntries(){
+    entries.forEach(e=>{
+      if(!Array.isArray(e.tags)) e.tags = [];
+      if(typeof e.audioUrl !== 'string') e.audioUrl = '';
+      if(!Array.isArray(e.relatedForms)) e.relatedForms = [];
+      if(Array.isArray(e.meanings)){
+        e.meanings.forEach(m=>{
+          if(!Array.isArray(m.synonyms)) m.synonyms = [];
+          if(!Array.isArray(m.antonyms)) m.antonyms = [];
+        });
+      }
+    });
+  }
+
+  function findRelatedExistingEntry(word){
+    const w = word.trim().toLowerCase();
+    if(!w) return null;
+    let hit = entries.find(e=> e.word.toLowerCase() === w);
+    if(hit) return { entry: hit, exact: true };
+    hit = entries.find(e=> (e.relatedForms||[]).some(f=>f.toLowerCase()===w));
+    if(hit) return { entry: hit, exact: false };
+    return null;
+  }
+
+  async function saveEntries(){
+    if(hasClaudeStorage){
+      try{ await window.storage.set(STORAGE_KEY, JSON.stringify(entries), false); }
+      catch(e){ showToast('Could not save — please try again'); }
+      return;
+    }
+    if(hasLocalStorage){
+      try{ window.localStorage.setItem(LOCAL_ENTRIES_KEY, JSON.stringify(entries)); }
+      catch(e){ showToast('Could not save locally — your browser storage may be full or blocked'); }
+    }
+  }
+  async function saveSettings(){
+    if(hasClaudeStorage){
+      try{ await window.storage.set(SETTINGS_KEY, JSON.stringify({sortMode, themeName, geminiApiKey, geminiModel}), false); }
+      catch(e){ /* non-critical */ }
+      return;
+    }
+    if(hasLocalStorage){
+      try{ window.localStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify({sortMode, themeName, geminiApiKey, geminiModel})); }
+      catch(e){ /* non-critical */ }
+    }
+  }
+
+  /* ---------------- Helpers ---------------- */
+  function uid(){ return 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
+  function escapeHtml(str){
+    return (str||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> t.classList.remove('show'), 2200);
+  }
+  function firstLetter(word){
+    const c = (word||'?').trim().charAt(0).toUpperCase();
+    return /[A-Z]/.test(c) ? c : '#';
+  }
+  function isMobile(){ return window.innerWidth <= 820; }
+
+  /* ---------------- Voice input ---------------- */
+  const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const voiceSupported = !!SpeechRecognitionCtor;
+  let activeRecognition = null;
+  let activeMicBtn = null;
+
+  function toggleVoiceInput(btn, textarea, onDone, replaceMode){
+    if(!voiceSupported) return;
+    if(activeRecognition && activeMicBtn === btn){
+      activeRecognition.stop();
+      return;
+    }
+    if(activeRecognition){ activeRecognition.stop(); }
+
+    const recognition = new SpeechRecognitionCtor();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    activeRecognition = recognition;
+    activeMicBtn = btn;
+    btn.classList.add('listening');
+
+    recognition.onresult = (event)=>{
+      const transcript = event.results[0][0].transcript;
+      if(replaceMode){
+        textarea.value = transcript.trim().replace(/\s+/g, ' ').replace(/[.?!]+$/, '');
+      } else {
+        const existing = textarea.value.trim();
+        textarea.value = existing ? existing + ' ' + transcript : transcript;
+      }
+      if(onDone) onDone(textarea.value);
+    };
+    recognition.onerror = ()=> showToast('Could not hear that — try again');
+    recognition.onend = ()=>{
+      btn.classList.remove('listening');
+      if(activeMicBtn === btn){ activeRecognition = null; activeMicBtn = null; }
+    };
+    try{ recognition.start(); }
+    catch(e){ btn.classList.remove('listening'); showToast('Voice input unavailable right now'); }
+  }
+
+  function filteredEntries(){
+    let list = entries.slice();
+    if(searchTerm.trim()){
+      const q = searchTerm.trim().toLowerCase();
+      list = list.filter(e=>{
+        if(e.word.toLowerCase().includes(q)) return true;
+        if((e.tags||[]).some(t=>t.toLowerCase().includes(q))) return true;
+        if((e.meanings||[]).some(m=>m.definition && m.definition.toLowerCase().includes(q))) return true;
+        if((e.myExamples||[]).some(ex=>ex.toLowerCase().includes(q))) return true;
+        return false;
+      });
+    }
+    if(activeTagFilter){
+      list = list.filter(e=> (e.tags||[]).includes(activeTagFilter));
+    }
+    if(sortMode === 'alpha'){
+      list.sort((a,b)=> a.word.localeCompare(b.word, undefined, {sensitivity:'base'}));
+    } else {
+      list.sort((a,b)=> (a.order||0) - (b.order||0));
+    }
+    return list;
+  }
+
+  function getCurrentTagsFromInput(inputId){
+    const el = document.getElementById(inputId || 'tagsInput');
+    if(!el) return [];
+    return el.value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);
+  }
+
+  function renderModalTagSuggestions(inputId, rowId){
+    inputId = inputId || 'tagsInput';
+    rowId = rowId || 'modalTagSuggestions';
+    const row = document.getElementById(rowId);
+    if(!row) return;
+    const allTags = getAllTags();
+    if(allTags.length === 0){ row.innerHTML = ''; return; }
+    const current = getCurrentTagsFromInput(inputId);
+    row.innerHTML = allTags.map(t=>
+      `<button type="button" class="tag-chip ${current.includes(t)?'active':''}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+    ).join('');
+    row.querySelectorAll('.tag-chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        const input = document.getElementById(inputId);
+        let tags = getCurrentTagsFromInput(inputId);
+        const tag = chip.dataset.tag;
+        if(tags.includes(tag)){
+          tags = tags.filter(t=>t!==tag);
+        } else {
+          tags.push(tag);
+        }
+        input.value = tags.join(', ');
+        renderModalTagSuggestions(inputId, rowId);
+      });
+    });
+  }
+
+  function getAllTags(){
+    const set = new Set();
+    entries.forEach(e=> (e.tags||[]).forEach(t=> set.add(t)));
+    return Array.from(set).sort((a,b)=> a.localeCompare(b));
+  }
+
+  function renderTagFilter(){
+    const row = document.getElementById('tagFilterRow');
+    const tags = getAllTags();
+    if(tags.length === 0){ row.innerHTML = ''; return; }
+    row.innerHTML = tags.map(t=>
+      `<button type="button" class="tag-chip ${activeTagFilter===t?'active':''}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+    ).join('');
+    row.querySelectorAll('.tag-chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        activeTagFilter = activeTagFilter === chip.dataset.tag ? null : chip.dataset.tag;
+        renderList();
+      });
+    });
+  }
+
+  function computeStats(){
+    const total = entries.length;
+    const dayStrings = new Set(entries.map(e=>{
+      const d = new Date(e.addedAt || Date.now());
+      return d.toDateString();
+    }));
+    let streak = 0;
+    let cursor = new Date();
+    // if nothing added today yet, streak counting still starts checking from today;
+    // it simply won't include today unless present, then continues into yesterday etc.
+    while(dayStrings.has(cursor.toDateString())){
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return { total, streak };
+  }
+
+  function renderStats(){
+    const bar = document.getElementById('statsBar');
+    if(entries.length === 0){ bar.innerHTML = ''; return; }
+    const { total, streak } = computeStats();
+    bar.innerHTML = `
+      <span class="stat"><strong>${total}</strong> word${total===1?'':'s'}</span>
+      ${streak > 0 ? `<span class="stat">🔥 <strong>${streak}</strong>-day streak</span>` : ''}
+    `;
+  }
+
+  /* ---------------- Rendering: sidebar list ---------------- */
+  function renderThumbRail(){
+    const rail = document.getElementById('thumbRail');
+    if(sortMode !== 'alpha'){
+      rail.classList.add('hidden');
+      rail.innerHTML = '';
+      return;
+    }
+    rail.classList.remove('hidden');
+    const present = new Set(entries.map(e => firstLetter(e.word)));
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    rail.innerHTML = letters.map(L => {
+      const has = present.has(L);
+      return `<button data-letter="${L}" class="${has ? 'has-entries' : ''}" ${has?'':'disabled'} title="${L}">${L}</button>`;
+    }).join('');
+    rail.querySelectorAll('button.has-entries').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const heading = document.querySelector(`.letter-heading[data-letter="${btn.dataset.letter}"]`);
+        if(heading) heading.scrollIntoView({block:'start'});
+      });
+    });
+  }
+
+  function renderList(){
+    const container = document.getElementById('wordList');
+    const list = filteredEntries();
+    renderTagFilter();
+    renderStats();
+
+    if(entries.length === 0){
+      container.innerHTML = `<div class="empty-list">No words yet. Tap <strong>+ Word</strong> above to add the first one you've learned.</div>`;
+      renderThumbRail();
+      return;
+    }
+    if(list.length === 0){
+      container.innerHTML = `<div class="empty-list">No matches${searchTerm.trim() ? ` for "${escapeHtml(searchTerm)}"` : ''}.</div>`;
+      renderThumbRail();
+      return;
+    }
+
+    let html = '';
+    let lastLetter = null;
+    list.forEach(entry=>{
+      if(sortMode === 'alpha'){
+        const L = firstLetter(entry.word);
+        if(L !== lastLetter){
+          html += `<div class="letter-heading" data-letter="${L}">${L}</div>`;
+          lastLetter = L;
+        }
+      }
+      const snippet = entry.meanings && entry.meanings[0] ? entry.meanings[0].definition : (entry.myExamples[0] || '');
+      const dragAttrs = sortMode === 'custom' ? `draggable="true"` : '';
+      const handle = sortMode === 'custom' ? `<span class="drag-handle">${ICON.grip}</span>` : '';
+      const cardTags = (entry.tags && entry.tags.length)
+        ? `<div class="card-tags">${entry.tags.slice(0,3).map(t=>`<span class="pill">${escapeHtml(t)}</span>`).join('')}</div>`
+        : '';
+      let arrows = '';
+      if(sortMode === 'custom'){
+        const idx = list.findIndex(e=>e.id===entry.id);
+        const isFirst = idx === 0;
+        const isLast = idx === list.length - 1;
+        arrows = `<span class="reorder-arrows">
+          <button type="button" class="move-up" data-id="${entry.id}" ${isFirst?'disabled':''} title="Move up" aria-label="Move up">${ICON.chevronUp}</button>
+          <button type="button" class="move-down" data-id="${entry.id}" ${isLast?'disabled':''} title="Move down" aria-label="Move down">${ICON.chevronDown}</button>
+        </span>`;
+      }
+      html += `<div class="word-card ${entry.id===selectedId?'selected':''}" data-id="${entry.id}" ${dragAttrs}>
+        ${handle}
+        <div class="word-card-main">
+          <div class="w">${escapeHtml(entry.word)}</div>
+          <div class="snippet">${escapeHtml(snippet)}</div>
+          ${cardTags}
+        </div>
+        ${arrows}
+      </div>`;
+    });
+    container.innerHTML = html;
+
+    container.querySelectorAll('.word-card').forEach(card=>{
+      card.addEventListener('click', ()=> selectEntry(card.dataset.id));
+      if(sortMode === 'custom'){
+        card.addEventListener('dragstart', e=>{
+          draggingId = card.dataset.id;
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        card.addEventListener('dragover', e=>{
+          e.preventDefault();
+          card.classList.add('drag-over');
+        });
+        card.addEventListener('dragleave', ()=> card.classList.remove('drag-over'));
+        card.addEventListener('drop', e=>{
+          e.preventDefault();
+          card.classList.remove('drag-over');
+          const targetId = card.dataset.id;
+          if(!draggingId || draggingId === targetId) return;
+          reorder(draggingId, targetId);
+        });
+      }
+    });
+
+    container.querySelectorAll('.move-up').forEach(btn=>{
+      btn.addEventListener('click', e=>{ e.stopPropagation(); moveEntry(btn.dataset.id, -1); });
+    });
+    container.querySelectorAll('.move-down').forEach(btn=>{
+      btn.addEventListener('click', e=>{ e.stopPropagation(); moveEntry(btn.dataset.id, 1); });
+    });
+
+    renderThumbRail();
+  }
+
+  function moveEntry(id, direction){
+    const list = filteredEntries();
+    const idx = list.findIndex(e=>e.id===id);
+    const targetIdx = idx + direction;
+    if(idx === -1 || targetIdx < 0 || targetIdx >= list.length) return;
+    reorder(id, list[targetIdx].id);
+  }
+
+  function reorder(dragId, targetId){
+    const list = filteredEntries();
+    const dragIdx = list.findIndex(e=>e.id===dragId);
+    const targetIdx = list.findIndex(e=>e.id===targetId);
+    if(dragIdx === -1 || targetIdx === -1) return;
+    const [moved] = list.splice(dragIdx,1);
+    list.splice(targetIdx,0,moved);
+    list.forEach((e,i)=>{
+      const real = entries.find(x=>x.id===e.id);
+      if(real) real.order = i;
+    });
+    saveEntries();
+    renderList();
+  }
+
+  /* ---------------- Rendering: main panel ---------------- */
+  function selectEntry(id){
+    selectedId = id;
+    if(isMobile()){
+      document.getElementById('sidebar').classList.add('detail-open');
+      document.getElementById('main').classList.add('detail-open');
+    }
+    renderList();
+    renderMain();
+  }
+
+  function goBackToList(){
+    document.getElementById('sidebar').classList.remove('detail-open');
+    document.getElementById('main').classList.remove('detail-open');
+  }
+
+  function renderMain(){
+    const scroll = document.getElementById('mainScroll');
+    const entry = entries.find(e=>e.id===selectedId);
+    if(!entry){
+      scroll.innerHTML = `<div class="empty-state">
+        <div class="mark">§</div>
+        <h2>Nothing selected yet</h2>
+        <p>Add a word you picked up from a film or a conversation — Marginalia will look up its meaning, and you keep the sentence that made it stick.</p>
+      </div>`;
+      return;
+    }
+
+    const meaningsHtml = (entry.meanings && entry.meanings.length)
+      ? entry.meanings.map((m,i)=>{
+          const synHtml = (m.synonyms && m.synonyms.length) ? `<div class="syn-ant"><b>Synonyms:</b> ${escapeHtml(m.synonyms.slice(0,8).join(', '))}</div>` : '';
+          const antHtml = (m.antonyms && m.antonyms.length) ? `<div class="syn-ant"><b>Antonyms:</b> ${escapeHtml(m.antonyms.slice(0,8).join(', '))}</div>` : '';
+          return `
+        <div class="meaning">
+          <div class="num">${i+1}</div>
+          <div>
+            <span class="pos">${escapeHtml(m.partOfSpeech || 'note')}</span>
+            <div class="def">${escapeHtml(m.definition)}</div>
+            ${synHtml}${antHtml}
+          </div>
+        </div>`;
+        }).join('')
+      : `<div class="no-examples">No definition saved yet — edit this word to look one up.</div>`;
+
+    const examplesHtml = (entry.myExamples && entry.myExamples.length)
+      ? entry.myExamples.map(ex=>`<div class="example-card">${escapeHtml(ex)}</div>`).join('')
+      : `<div class="no-examples">No usage example yet. Add the sentence where you first heard it.</div>`;
+
+    const tagsHtml = (entry.tags && entry.tags.length)
+      ? `<div class="entry-tags">${entry.tags.map(t=>`<span class="pill">${escapeHtml(t)}</span>`).join('')}</div>`
+      : '';
+
+    const relatedHtml = (entry.relatedForms && entry.relatedForms.length)
+      ? `<div class="related-forms"><span class="label">Related:</span>${entry.relatedForms.map(f=>
+          `<button type="button" class="related-pill" data-form="${escapeHtml(f)}">${escapeHtml(f)}</button>`
+        ).join('')}</div>`
+      : '';
+
+    const exCount = (entry.myExamples || []).length;
+    const exampleActionLabel = exCount === 0 ? 'Generate an example' : 'Get more examples';
+    const exampleActionsHtml = `<div style="margin-top:8px;">
+      <button class="btn btn-ghost" id="genExamplesBtn" title="Shortcut: E" style="display:inline-flex;align-items:center;gap:5px;">${ICON.bolt} ${exampleActionLabel}</button>
+    </div>`;
+
+    scroll.innerHTML = `
+      <div class="entry-header">
+        <div class="headword">${escapeHtml(entry.word)}</div>
+        ${entry.phonetic || entry.audioUrl ? `<div class="phonetic">
+          ${entry.phonetic ? escapeHtml(entry.phonetic) : ''}
+          ${entry.audioUrl ? `<button class="play-btn" id="playAudioBtn" title="Play pronunciation" aria-label="Play pronunciation">${ICON.play}</button>` : ''}
+        </div>` : ''}
+        ${tagsHtml}
+        ${relatedHtml}
+        <div class="entry-actions">
+          <button class="btn btn-ghost" id="editEntryBtn">Edit</button>
+          <button class="btn btn-ghost" id="refreshEntryBtn" title="Get a fresh definition, synonyms and antonyms from Gemini. Shortcut: R" style="display:inline-flex;align-items:center;gap:5px;">${ICON.refresh} Refresh</button>
+          <button class="btn btn-ghost" id="deleteEntryBtn">Delete</button>
+        </div>
+      </div>
+      <div class="section-label">Meanings</div>
+      ${meaningsHtml}
+      <div class="section-label">Your examples</div>
+      ${examplesHtml}
+      ${exampleActionsHtml}
+    `;
+
+    document.getElementById('editEntryBtn').addEventListener('click', ()=> openModal(entry.id));
+    document.getElementById('deleteEntryBtn').addEventListener('click', ()=> deleteEntry(entry.id));
+    document.getElementById('refreshEntryBtn').addEventListener('click', ()=> refreshEntryFromDictionary(entry.id));
+    document.getElementById('genExamplesBtn').addEventListener('click', ()=> generateExamplesForEntry(entry.id, exCount === 0 ? 1 : 2));
+    scroll.querySelectorAll('.related-pill').forEach(btn=>{
+      btn.addEventListener('click', ()=> handleRelatedFormClick(btn.dataset.form));
+    });
+    const playBtn = document.getElementById('playAudioBtn');
+    if(playBtn){
+      playBtn.addEventListener('click', ()=>{
+        try{ new Audio(entry.audioUrl).play().catch(()=> showToast('Could not play audio')); }
+        catch(e){ showToast('Could not play audio'); }
+      });
+    }
+  }
+
+  function handleRelatedFormClick(form){
+    const match = findRelatedExistingEntry(form);
+    if(match){
+      selectEntry(match.entry.id);
+      return;
+    }
+    openQuickAddModal();
+    const el = document.getElementById('quickWordInput');
+    if(el) el.value = form;
+  }
+
+  async function generateExamplesForEntry(id, count){
+    const entry = entries.find(e=>e.id===id);
+    if(!entry) return;
+    if(!ensureGeminiKey()) return;
+    showToast(`Asking Gemini for ${count > 1 ? 'a few examples' : 'an example'} with "${entry.word}"…`);
+    try{
+      const schema = { type:'OBJECT', properties:{ examples:{ type:'ARRAY', items:{ type:'STRING' } } }, required:['examples'] };
+      const existingList = (entry.myExamples||[]).map(e=>`- ${e}`).join('\n') || '(none yet)';
+      const prompt = `Write ${count} natural, everyday example sentence(s) using the English word "${entry.word}" exactly as it would be used in casual modern conversation or writing.
+Rules:
+- Each sentence must be meaningfully different from these existing ones, and from each other:
+${existingList}
+- Keep each sentence short and natural (under 20 words), suitable for an English learner.
+- Use the word "${entry.word}" itself, or its natural inflected form, in every sentence.
+Respond with JSON only, matching the schema.`;
+      const result = await callGeminiWithFallback(prompt, schema);
+      const newOnes = (result.examples || []).map(s=>s.trim()).filter(Boolean);
+      if(newOnes.length === 0){
+        showToast("Gemini couldn't come up with a new example — try again");
+        return;
+      }
+      entry.myExamples = [...(entry.myExamples||[]), ...newOnes];
+      await saveEntries();
+      renderMain();
+      showToast(`Added ${newOnes.length} example${newOnes.length===1?'':'s'}`);
+    }catch(e){
+      showToast(e.message || 'Something went wrong — try again');
+    }
+  }
+
+  /* ---------------- Review mode ---------------- */
+  let reviewTouchStartX = 0;
+  let reviewWheelLock = false;
+
+  function openReviewMode(){
+    reviewList = filteredEntries();
+    if(reviewList.length === 0){
+      showToast(entries.length === 0 ? 'Add some words first' : 'No words match your current search/filter');
+      return;
+    }
+    reviewIndex = selectedId ? Math.max(0, reviewList.findIndex(e=>e.id===selectedId)) : 0;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'review-overlay';
+    overlay.id = 'reviewOverlay';
+    overlay.innerHTML = `
+      <div class="review-topbar">
+        <button class="btn btn-ghost" id="reviewCloseBtn" style="display:inline-flex;align-items:center;gap:5px;">${ICON.close} Close</button>
+        <div class="review-counter" id="reviewCounter"></div>
+      </div>
+      <div class="review-stage">
+        <button class="review-nav" id="reviewPrevBtn" aria-label="Previous word">${ICON.chevronLeft}</button>
+        <div class="review-card-wrap" id="reviewCardWrap"></div>
+        <button class="review-nav" id="reviewNextBtn" aria-label="Next word">${ICON.chevronRight}</button>
+      </div>
+      <div class="review-hint">← → arrow keys, swipe, or scroll to move between words · Esc to close</div>
+    `;
+    document.body.appendChild(overlay);
+
+    document.getElementById('reviewCloseBtn').addEventListener('click', closeReviewMode);
+    document.getElementById('reviewPrevBtn').addEventListener('click', ()=> reviewGo(-1));
+    document.getElementById('reviewNextBtn').addEventListener('click', ()=> reviewGo(1));
+    document.addEventListener('keydown', reviewKeyHandler);
+
+    const wrap = document.getElementById('reviewCardWrap');
+    wrap.addEventListener('touchstart', e=>{ reviewTouchStartX = e.touches[0].clientX; }, {passive:true});
+    wrap.addEventListener('touchend', e=>{
+      const dx = e.changedTouches[0].clientX - reviewTouchStartX;
+      if(Math.abs(dx) > 50){ reviewGo(dx < 0 ? 1 : -1); }
+    }, {passive:true});
+    wrap.addEventListener('wheel', e=>{
+      if(Math.abs(e.deltaY) < 12 && Math.abs(e.deltaX) < 12) return;
+      e.preventDefault();
+      if(reviewWheelLock) return;
+      reviewWheelLock = true;
+      reviewGo((e.deltaY || e.deltaX) > 0 ? 1 : -1);
+      setTimeout(()=> reviewWheelLock = false, 350);
+    }, {passive:false});
+
+    renderReviewCard();
+  }
+
+  function closeReviewMode(){
+    const overlay = document.getElementById('reviewOverlay');
+    if(overlay) overlay.remove();
+    document.removeEventListener('keydown', reviewKeyHandler);
+  }
+
+  function reviewKeyHandler(e){
+    if(e.key === 'ArrowRight') reviewGo(1);
+    else if(e.key === 'ArrowLeft') reviewGo(-1);
+    else if(e.key === 'Escape') closeReviewMode();
+  }
+
+  function reviewGo(delta){
+    const next = reviewIndex + delta;
+    if(next < 0 || next >= reviewList.length) return;
+    reviewIndex = next;
+    renderReviewCard();
+  }
+
+  function renderReviewCard(){
+    const entry = reviewList[reviewIndex];
+    const wrap = document.getElementById('reviewCardWrap');
+    const counter = document.getElementById('reviewCounter');
+    if(!entry || !wrap) return;
+
+    counter.textContent = `${reviewIndex + 1} / ${reviewList.length}`;
+    document.getElementById('reviewPrevBtn').disabled = reviewIndex === 0;
+    document.getElementById('reviewNextBtn').disabled = reviewIndex === reviewList.length - 1;
+
+    const meaningsHtml = (entry.meanings && entry.meanings.length)
+      ? entry.meanings.map((m,i)=>{
+          const synHtml = (m.synonyms && m.synonyms.length) ? `<div class="syn-ant"><b>Synonyms:</b> ${escapeHtml(m.synonyms.slice(0,8).join(', '))}</div>` : '';
+          const antHtml = (m.antonyms && m.antonyms.length) ? `<div class="syn-ant"><b>Antonyms:</b> ${escapeHtml(m.antonyms.slice(0,8).join(', '))}</div>` : '';
+          return `
+        <div class="meaning">
+          <div class="num">${i+1}</div>
+          <div>
+            <span class="pos">${escapeHtml(m.partOfSpeech || 'note')}</span>
+            <div class="def">${escapeHtml(m.definition)}</div>
+            ${synHtml}${antHtml}
+          </div>
+        </div>`;
+        }).join('')
+      : `<div class="no-examples">No definition saved yet.</div>`;
+
+    const examplesHtml = (entry.myExamples && entry.myExamples.length)
+      ? entry.myExamples.map(ex=>`<div class="example-card">${escapeHtml(ex)}</div>`).join('')
+      : `<div class="no-examples">No usage example yet.</div>`;
+
+    const tagsHtml = (entry.tags && entry.tags.length)
+      ? `<div class="entry-tags">${entry.tags.map(t=>`<span class="pill">${escapeHtml(t)}</span>`).join('')}</div>`
+      : '';
+
+    wrap.innerHTML = `
+      <div class="review-card">
+        <div class="entry-header" style="margin-bottom:20px;">
+          <div class="headword">${escapeHtml(entry.word)}</div>
+          ${entry.phonetic || entry.audioUrl ? `<div class="phonetic">
+            ${entry.phonetic ? escapeHtml(entry.phonetic) : ''}
+            ${entry.audioUrl ? `<button class="play-btn" id="reviewPlayBtn" title="Play pronunciation">${ICON.play}</button>` : ''}
+          </div>` : ''}
+          ${tagsHtml}
+        </div>
+        <div class="section-label">Meanings</div>
+        ${meaningsHtml}
+        <div class="section-label">Your examples</div>
+        ${examplesHtml}
+      </div>
+    `;
+    wrap.scrollTop = 0;
+
+    const playBtn = document.getElementById('reviewPlayBtn');
+    if(playBtn){
+      playBtn.addEventListener('click', ()=>{
+        try{ new Audio(entry.audioUrl).play().catch(()=> showToast('Could not play audio')); }
+        catch(e){ showToast('Could not play audio'); }
+      });
+    }
+  }
+
+  async function refreshEntryFromDictionary(id){
+    const entry = entries.find(e=>e.id===id);
+    if(!entry) return;
+    if(!ensureGeminiKey()) return;
+    showToast(`Asking Gemini about "${entry.word}"…`);
+    try{
+      const result = await queryGeminiForWord(entry.word);
+      const found = (result.meanings || []).map(m=>({
+        partOfSpeech: m.partOfSpeech || 'note',
+        definition: m.definition,
+        synonyms: Array.isArray(m.synonyms) ? m.synonyms.slice(0,6) : [],
+        antonyms: Array.isArray(m.antonyms) ? m.antonyms.slice(0,6) : []
+      })).filter(m=>m.definition && m.definition.trim());
+
+      if(found.length === 0){
+        showToast(`Gemini didn't recognize "${entry.word}" — nothing to update.`);
+        return;
+      }
+      entry.meanings = found;
+      if(result.phonetic) entry.phonetic = result.phonetic;
+      if(Array.isArray(result.relatedForms)) entry.relatedForms = result.relatedForms.slice(0,5);
+
+      await saveEntries();
+      renderMain();
+      showToast('Updated with a fresh definition from Gemini');
+    }catch(e){
+      showToast(e.message || 'Network error — try again');
+    }
+  }
+
+  function deleteEntry(id){
+    const entry = entries.find(e=>e.id===id);
+    if(!entry) return;
+    if(!confirm(`Delete "${entry.word}" from your notebook? This can't be undone.`)) return;
+    entries = entries.filter(e=>e.id!==id);
+    if(selectedId===id) selectedId = null;
+    saveEntries();
+    renderList();
+    renderMain();
+    goBackToList();
+    showToast('Word deleted');
+  }
+
+  /* ---------------- Add / Edit modal ---------------- */
+  function openModal(id){
+    editingId = id || null;
+    const entry = id ? entries.find(e=>e.id===id) : null;
+    candidateMeanings = entry ? entry.meanings.map(m=>({...m, checked:true})) : [];
+    draftExamples = entry ? entry.myExamples.slice() : [''];
+    draftAudioUrl = entry ? (entry.audioUrl || '') : '';
+    draftRelatedForms = entry ? (entry.relatedForms || []) : [];
+
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.id = 'modalOverlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <h3>${entry ? 'Edit word' : 'Add a word'}</h3>
+
+        <div class="field-label">Word</div>
+        <div class="lookup-row">
+          <input type="text" id="wordInput" placeholder="e.g. serendipity" value="${entry ? escapeHtml(entry.word) : ''}" ${entry ? '' : 'autofocus'}>
+          ${voiceSupported ? `<button type="button" class="mic-btn" id="wordMicBtn" title="Speak the word. Shortcut: M">${ICON.mic}</button>` : ''}
+          <button class="btn btn-primary" id="lookupBtn">Look up</button>
+        </div>
+        <div class="status-line" id="lookupStatus"></div>
+
+        <div class="field-label">Phonetic (optional)</div>
+        <input type="text" class="phonetic-input" id="phoneticInput" placeholder="/dɪkˈʃən(ə)ri/" value="${entry ? escapeHtml(entry.phonetic||'') : ''}">
+
+        <div class="field-label">Meanings to keep</div>
+        <div id="candidateList"></div>
+        <button class="link-btn" id="addOwnDefBtn">+ Write your own definition</button>
+
+        <div class="field-label">Your usage examples</div>
+        <div id="exampleList"></div>
+        <button class="link-btn" id="addExampleBtn">+ Add another example</button>
+
+        <div class="field-label">Tags (optional)</div>
+        <input type="text" class="tags-input" id="tagsInput" placeholder="movie, slang, work…" value="${entry ? escapeHtml((entry.tags||[]).join(', ')) : ''}">
+        <div class="field-hint">Separate with commas — tap a tag below to add it instead of retyping.</div>
+        <div class="tag-filter-row" id="modalTagSuggestions" style="margin-top:8px;"></div>
+
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="cancelModalBtn">Cancel</button>
+          <div class="right">
+            <button class="btn btn-primary" id="saveEntryBtn">Save word</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    renderCandidateList();
+    renderExampleList();
+    renderModalTagSuggestions();
+    document.getElementById('tagsInput').addEventListener('input', renderModalTagSuggestions);
+
+    document.getElementById('lookupBtn').addEventListener('click', doLookup);
+    const wordMicBtn = document.getElementById('wordMicBtn');
+    if(wordMicBtn){
+      wordMicBtn.addEventListener('click', ()=> toggleVoiceInput(wordMicBtn, document.getElementById('wordInput'), null, true));
+    }
+    document.getElementById('wordInput').addEventListener('keydown', e=>{
+      if(e.key === 'Enter'){ e.preventDefault(); doLookup(); }
+    });
+    document.getElementById('addOwnDefBtn').addEventListener('click', ()=>{
+      candidateMeanings.push({partOfSpeech:'your note', definition:'', synonyms:[], antonyms:[], checked:true});
+      renderCandidateList();
+    });
+    document.getElementById('addExampleBtn').addEventListener('click', ()=>{
+      draftExamples.push('');
+      renderExampleList();
+    });
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+    document.getElementById('saveEntryBtn').addEventListener('click', saveEntry);
+  }
+
+  function closeModal(){
+    const overlay = document.getElementById('modalOverlay');
+    if(overlay) overlay.remove();
+    editingId = null;
+  }
+
+  /* ---------------- Quick add ---------------- */
+  function openQuickAddModal(){
+    editingId = null;
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.id = 'modalOverlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <h3>Quick add</h3>
+        <div class="field-hint" style="margin-bottom:14px;">Grab the word now — you can look up the meaning later by editing it. Press <b>Enter</b> to save, <b>Esc</b> to cancel.</div>
+
+        <div class="field-label">Word</div>
+        <div class="lookup-row">
+          <input type="text" id="quickWordInput" placeholder="e.g. serendipity" autofocus>
+          ${voiceSupported ? `<button type="button" class="mic-btn" id="quickWordMicBtn" title="Speak the word. Shortcut: M">${ICON.mic}</button>` : ''}
+        </div>
+
+        <div class="field-label">Where you heard it (optional)</div>
+        <div class="example-input-row">
+          <textarea id="quickExampleInput" placeholder="The sentence where you heard or read it…"></textarea>
+          ${voiceSupported ? `<button type="button" class="mic-btn" id="quickMicBtn" title="Speak this example. Shortcut: M">${ICON.mic}</button>` : ''}
+        </div>
+
+        <div class="field-label">Tags (optional)</div>
+        <input type="text" class="tags-input" id="quickTagsInput" placeholder="movie, slang, work…">
+        <div class="tag-filter-row" id="quickTagSuggestions" style="margin-top:8px;"></div>
+
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="cancelModalBtn">Cancel</button>
+          <div class="right">
+            <button class="btn btn-primary" id="quickSaveBtn">Save word</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    renderModalTagSuggestions('quickTagsInput', 'quickTagSuggestions');
+    document.getElementById('quickTagsInput').addEventListener('input', ()=> renderModalTagSuggestions('quickTagsInput', 'quickTagSuggestions'));
+
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+
+    const micBtn = document.getElementById('quickMicBtn');
+    if(micBtn){
+      const textarea = document.getElementById('quickExampleInput');
+      micBtn.addEventListener('click', ()=> toggleVoiceInput(micBtn, textarea));
+    }
+    const wordMicBtn = document.getElementById('quickWordMicBtn');
+    if(wordMicBtn){
+      wordMicBtn.addEventListener('click', ()=> toggleVoiceInput(wordMicBtn, document.getElementById('quickWordInput'), null, true));
+    }
+
+    document.getElementById('quickWordInput').addEventListener('keydown', e=>{
+      if(e.key === 'Enter'){ e.preventDefault(); saveQuickEntry(); }
+    });
+    document.getElementById('quickSaveBtn').addEventListener('click', saveQuickEntry);
+  }
+
+  function pushNewEntry(fields){
+    const maxOrder = entries.reduce((m,e)=> Math.max(m, e.order||0), -1);
+    const entry = {
+      id: uid(),
+      word: fields.word,
+      phonetic: fields.phonetic || '',
+      audioUrl: fields.audioUrl || '',
+      meanings: fields.meanings || [],
+      myExamples: fields.myExamples || [],
+      tags: fields.tags || [],
+      relatedForms: fields.relatedForms || [],
+      addedAt: Date.now(),
+      order: maxOrder + 1
+    };
+    entries.push(entry);
+    return entry;
+  }
+
+  async function saveQuickEntry(){
+    const word = document.getElementById('quickWordInput').value.trim();
+    if(!word){ showToast('Please enter a word'); return; }
+    const match = findRelatedExistingEntry(word);
+    if(match){
+      const msg = match.exact
+        ? `You already have "${match.entry.word}" saved. Add "${word}" again as a separate entry anyway?`
+        : `"${word}" looks related to your saved word "${match.entry.word}". Add it as a separate entry anyway? (Cancel to go look at "${match.entry.word}" instead)`;
+      if(!confirm(msg)){
+        closeModal();
+        selectEntry(match.entry.id);
+        return;
+      }
+    }
+    const example = document.getElementById('quickExampleInput').value.trim();
+    const tagsRaw = document.getElementById('quickTagsInput').value;
+    const tags = Array.from(new Set(
+      tagsRaw.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean)
+    ));
+    const entry = pushNewEntry({ word, myExamples: example ? [example] : [], tags });
+    selectedId = entry.id;
+    await saveEntries();
+    closeModal();
+    renderList();
+    renderMain();
+    showToast('Saved — edit it later to add the meaning');
+    if(isMobile()){
+      document.getElementById('sidebar').classList.add('detail-open');
+      document.getElementById('main').classList.add('detail-open');
+    }
+  }
+
+  function renderCandidateList(){
+    const el = document.getElementById('candidateList');
+    if(!el) return;
+    if(candidateMeanings.length === 0){
+      el.innerHTML = `<div class="no-examples">Look up the word, or write your own definition below.</div>`;
+      return;
+    }
+    el.innerHTML = candidateMeanings.map((m,i)=>{
+      const bits = [];
+      if(m.synonyms && m.synonyms.length) bits.push(`<div class="syn-ant"><b>Synonyms:</b> ${escapeHtml(m.synonyms.slice(0,6).join(', '))}</div>`);
+      if(m.antonyms && m.antonyms.length) bits.push(`<div class="syn-ant"><b>Antonyms:</b> ${escapeHtml(m.antonyms.slice(0,6).join(', '))}</div>`);
+      return `
+      <div class="candidate" data-idx="${i}">
+        <input type="checkbox" ${m.checked?'checked':''} class="cand-check">
+        <div style="flex:1">
+          <span class="pos-tag">${escapeHtml(m.partOfSpeech||'note')}</span>
+          <textarea class="cand-text" placeholder="Definition...">${escapeHtml(m.definition)}</textarea>
+          ${bits.join('')}
+        </div>
+        <button class="candidate-remove" title="Remove">✕</button>
+      </div>`;
+    }).join('');
+    el.querySelectorAll('.candidate').forEach(row=>{
+      const idx = +row.dataset.idx;
+      row.querySelector('.cand-check').addEventListener('change', e=> candidateMeanings[idx].checked = e.target.checked);
+      row.querySelector('.cand-text').addEventListener('input', e=> candidateMeanings[idx].definition = e.target.value);
+      row.querySelector('.candidate-remove').addEventListener('click', ()=>{
+        candidateMeanings.splice(idx,1);
+        renderCandidateList();
+      });
+    });
+  }
+
+  function renderExampleList(){
+    const el = document.getElementById('exampleList');
+    if(!el) return;
+    el.innerHTML = draftExamples.map((ex,i)=>`
+      <div class="example-input-row" data-idx="${i}">
+        <textarea placeholder="The sentence where you heard or read it…">${escapeHtml(ex)}</textarea>
+        ${voiceSupported ? `<button type="button" class="mic-btn" data-idx="${i}" title="Speak this example. Shortcut: M">${ICON.mic}</button>` : ''}
+        <button class="candidate-remove" title="Remove">✕</button>
+      </div>
+    `).join('');
+    el.querySelectorAll('.example-input-row').forEach(row=>{
+      const idx = +row.dataset.idx;
+      const textarea = row.querySelector('textarea');
+      textarea.addEventListener('input', e=> draftExamples[idx] = e.target.value);
+      row.querySelector('.candidate-remove').addEventListener('click', ()=>{
+        draftExamples.splice(idx,1);
+        if(draftExamples.length===0) draftExamples.push('');
+        renderExampleList();
+      });
+      const micBtn = row.querySelector('.mic-btn');
+      if(micBtn){
+        micBtn.addEventListener('click', ()=> toggleVoiceInput(micBtn, textarea, text=>{
+          draftExamples[idx] = textarea.value;
+        }));
+      }
+    });
+  }
+
+  // Google renames/retires Gemini model IDs fairly often. Try a short list,
+  // in order of preference, and remember whichever one actually works so
+  // future lookups skip straight to it.
+  const GEMINI_MODEL_CANDIDATES = [
+    'gemini-3.1-flash-lite',  // 500 RPD on your account — try this first
+    'gemini-2.5-flash-lite',  // 20 RPD fallback
+    'gemini-flash-latest',
+    'gemini-2.5-flash',
+    'gemini-3.5-flash',
+    'gemini-2.0-flash'
+  ];
+
+  async function callGemini(model, prompt, schema){
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiApiKey },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json', responseSchema: schema }
+      })
+    });
+    return res;
+  }
+
+  function ensureGeminiKey(){
+    if(geminiApiKey) return true;
+    showToast('Add your Gemini API key in Settings first');
+    openSettingsModal();
+    return false;
+  }
+
+  async function callGeminiWithFallback(prompt, schema){
+    const tryOrder = geminiModel
+      ? [geminiModel, ...GEMINI_MODEL_CANDIDATES.filter(m=>m!==geminiModel)]
+      : GEMINI_MODEL_CANDIDATES;
+
+    let res, lastStatus;
+    let workingModel = null;
+    for(const model of tryOrder){
+      res = await callGemini(model, prompt, schema);
+      lastStatus = res.status;
+      if(res.ok){ workingModel = model; break; }
+      if(res.status !== 404) break; // not a "model doesn't exist" problem — stop trying others
+    }
+
+    if(!res.ok){
+      if(lastStatus === 400 || lastStatus === 403){
+        throw new Error('Your Gemini API key looks invalid — check it in Settings (⚙).');
+      }
+      if(lastStatus === 429){
+        throw new Error("Gemini's free-tier rate limit was hit — wait a moment and try again.");
+      }
+      if(lastStatus === 404){
+        throw new Error("None of the current Gemini model names worked — Google may have renamed them again. Try again shortly.");
+      }
+      throw new Error(`Gemini returned an error (${lastStatus}).`);
+    }
+
+    if(workingModel && workingModel !== geminiModel){
+      geminiModel = workingModel;
+      saveSettings();
+    }
+
+    const data = await res.json();
+    const text = data.candidates && data.candidates[0] && data.candidates[0].content
+      && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+      && data.candidates[0].content.parts[0].text;
+    if(!text) throw new Error("Gemini didn't return a usable response — try again.");
+    try{ return JSON.parse(text); }
+    catch(e){ throw new Error("Couldn't understand Gemini's response — try again."); }
+  }
+
+  async function queryGeminiForWord(word){
+    const schema = {
+      type: 'OBJECT',
+      properties: {
+        phonetic: { type: 'STRING' },
+        meanings: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              partOfSpeech: { type: 'STRING' },
+              definition: { type: 'STRING' },
+              synonyms: { type: 'ARRAY', items: { type: 'STRING' } },
+              antonyms: { type: 'ARRAY', items: { type: 'STRING' } }
+            },
+            required: ['partOfSpeech', 'definition']
+          }
+        },
+        relatedForms: { type: 'ARRAY', items: { type: 'STRING' } }
+      },
+      required: ['meanings']
+    };
+    const prompt = `Give a modern, clear dictionary entry for the English word "${word}" as someone learning English would want it explained.
+Rules:
+- List 2-4 of its most common modern meanings. Skip obscure, archaic, or historical senses unless that genuinely is the word's primary modern meaning.
+- Each definition should be one clear, plain-English sentence.
+- Include up to 5 real synonyms and up to 5 real antonyms per meaning where they naturally exist; use an empty array if none fit well — never invent weak ones.
+- Give the standard IPA phonetic transcription in the "phonetic" field (e.g. "/dɪkˈʃən(ə)ri/"), or an empty string if you're not confident of it.
+- In "relatedForms", list up to 5 other common inflected or closely-related forms of this word (e.g. for "mull": mulling, mulled). Real, commonly-used forms only — empty array if none apply.
+- If "${word}" isn't a real English word or you don't recognize it, return an empty meanings array.
+Respond with JSON only, matching the provided schema.`;
+    return callGeminiWithFallback(prompt, schema);
+  }
+
+  async function doLookup(){
+    const wordInput = document.getElementById('wordInput');
+    const word = wordInput.value.trim();
+    const status = document.getElementById('lookupStatus');
+    if(!word){ status.textContent = 'Type a word first.'; status.className='status-line error'; return; }
+
+    if(!geminiApiKey){
+      status.innerHTML = `No Gemini API key set yet — add one in <button type="button" class="link-btn" id="openSettingsFromStatus" style="display:inline;padding:0;">Settings (⚙)</button>, or write your own definition below.`;
+      status.className = 'status-line error';
+      const btn = document.getElementById('openSettingsFromStatus');
+      if(btn) btn.addEventListener('click', openSettingsModal);
+      return;
+    }
+
+    status.innerHTML = `<span class="spinner"></span> Asking Gemini about "${escapeHtml(word)}"…`;
+    status.className = 'status-line';
+
+    try{
+      const result = await queryGeminiForWord(word);
+      if(result.phonetic) document.getElementById('phoneticInput').value = result.phonetic;
+      draftRelatedForms = Array.isArray(result.relatedForms) ? result.relatedForms.slice(0,5) : [];
+
+      const found = (result.meanings || []).map(m=>({
+        partOfSpeech: m.partOfSpeech || 'note',
+        definition: m.definition,
+        synonyms: Array.isArray(m.synonyms) ? m.synonyms.slice(0,6) : [],
+        antonyms: Array.isArray(m.antonyms) ? m.antonyms.slice(0,6) : [],
+        checked: true
+      })).filter(m=>m.definition && m.definition.trim());
+
+      if(found.length === 0){
+        status.textContent = `Gemini didn't recognize "${word}" as an English word — you can still write your own definition below.`;
+      } else {
+        candidateMeanings = found;
+        status.textContent = `Found ${candidateMeanings.length} meaning${candidateMeanings.length===1?'':'s'} — uncheck any you don't want to keep.`;
+        renderCandidateList();
+      }
+    }catch(e){
+      status.textContent = e.message || 'Something went wrong — check your connection and try again.';
+      status.className = 'status-line error';
+    }
+  }
+
+  async function saveEntry(){
+    const word = document.getElementById('wordInput').value.trim();
+    if(!word){ showToast('Please enter a word'); return; }
+    const phonetic = document.getElementById('phoneticInput').value.trim();
+    const meanings = candidateMeanings.filter(m=>m.checked && m.definition.trim())
+      .map(m=>({
+        partOfSpeech: m.partOfSpeech,
+        definition: m.definition.trim(),
+        synonyms: m.synonyms || [],
+        antonyms: m.antonyms || []
+      }));
+    const myExamples = draftExamples.map(e=>e.trim()).filter(Boolean);
+    const tagsRaw = document.getElementById('tagsInput').value;
+    const tags = Array.from(new Set(
+      tagsRaw.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean)
+    ));
+
+    if(editingId){
+      const entry = entries.find(e=>e.id===editingId);
+      entry.word = word;
+      entry.phonetic = phonetic;
+      entry.meanings = meanings;
+      entry.myExamples = myExamples;
+      entry.tags = tags;
+      entry.audioUrl = draftAudioUrl;
+      entry.relatedForms = draftRelatedForms;
+    } else {
+      const match = findRelatedExistingEntry(word);
+      if(match){
+        const msg = match.exact
+          ? `You already have "${match.entry.word}" saved. Add "${word}" again as a separate entry anyway?`
+          : `"${word}" looks related to your saved word "${match.entry.word}". Add it as a separate entry anyway? (Cancel to go look at "${match.entry.word}" instead)`;
+        if(!confirm(msg)){
+          closeModal();
+          selectEntry(match.entry.id);
+          return;
+        }
+      }
+      const maxOrder = entries.reduce((m,e)=> Math.max(m, e.order||0), -1);
+      entries.push({
+        id: uid(),
+        word, phonetic, meanings, myExamples, tags,
+        audioUrl: draftAudioUrl,
+        relatedForms: draftRelatedForms,
+        addedAt: Date.now(),
+        order: maxOrder + 1
+      });
+      selectedId = entries[entries.length-1].id;
+    }
+    await saveEntries();
+    closeModal();
+    renderList();
+    renderMain();
+    showToast('Saved');
+    if(isMobile() && selectedId){
+      document.getElementById('sidebar').classList.add('detail-open');
+      document.getElementById('main').classList.add('detail-open');
+    }
+  }
+
+  /* ---------------- Wiring ---------------- */
+  function wireStatic(){
+    document.getElementById('addWordBtn').addEventListener('click', ()=> openModal(null));
+    document.getElementById('quickAddBtn').addEventListener('click', openQuickAddModal);
+    document.getElementById('reviewBtn').addEventListener('click', openReviewMode);
+    document.getElementById('backBtn').addEventListener('click', goBackToList);
+    document.getElementById('searchInput').addEventListener('input', e=>{
+      searchTerm = e.target.value;
+      renderList();
+    });
+    document.getElementById('sortAlphaBtn').addEventListener('click', ()=> setSortMode('alpha'));
+    document.getElementById('sortCustomBtn').addEventListener('click', ()=> setSortMode('custom'));
+    document.getElementById('exportBtn').addEventListener('click', openExportChoice);
+    document.getElementById('importBtn').addEventListener('click', openImportChoice);
+    document.getElementById('importFileInput').addEventListener('change', handleImportFile);
+    document.getElementById('srtFileInput').addEventListener('change', handleSrtFile);
+    document.getElementById('themeToggleBtn').addEventListener('click', openThemePicker);
+    document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+    document.addEventListener('keydown', globalKeyHandler);
+  }
+
+  function isTypingInField(target){
+    if(!target) return false;
+    const tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+  }
+
+  function globalKeyHandler(e){
+    // Esc closes whatever modal is open, from anywhere — including while typing.
+    if(e.key === 'Escape'){
+      if(document.getElementById('modalOverlay')){ closeModal(); }
+      return;
+    }
+    // 'q' opens Quick Add, but only when not typing somewhere, no modal is
+    // already open, and no modifier keys are held (so Cmd/Ctrl+Q etc. still work normally).
+    if((e.key === 'q' || e.key === 'Q') && !e.ctrlKey && !e.metaKey && !e.altKey){
+      if(isTypingInField(e.target)) return;
+      if(document.getElementById('modalOverlay') || document.getElementById('reviewOverlay')) return;
+      e.preventDefault();
+      openQuickAddModal();
+      return;
+    }
+    // 'r' refreshes the currently open word's dictionary data, when that button is visible.
+    if((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey){
+      if(isTypingInField(e.target)) return;
+      const btn = document.getElementById('refreshEntryBtn');
+      if(btn){ e.preventDefault(); btn.click(); }
+      return;
+    }
+    // 'e' generates (or adds more) AI example sentences, when that button is visible.
+    if((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey){
+      if(isTypingInField(e.target)) return;
+      const btn = document.getElementById('genExamplesBtn');
+      if(btn){ e.preventDefault(); btn.click(); }
+      return;
+    }
+    // 'm' triggers the mic button — whichever one is present (word field mic
+    // takes priority since it's first in the form; falls back to an example mic).
+    if((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey){
+      if(isTypingInField(e.target)) return;
+      const micBtn = document.querySelector('.mic-btn');
+      if(micBtn){ e.preventDefault(); micBtn.click(); }
+      return;
+    }
+  }
+
+  function openSettingsModal(){
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.id = 'modalOverlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <h3>Settings</h3>
+        <div class="field-label">Gemini API key</div>
+        <input type="password" id="geminiKeyInput" class="tags-input" placeholder="AIzaSy…" value="${escapeHtml(geminiApiKey)}">
+        <div class="field-hint">Used to look up modern definitions, synonyms and antonyms. Get a free key at aistudio.google.com/apikey — stored only in this browser, sent only to Google.</div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="cancelModalBtn">Cancel</button>
+          <div class="right">
+            <button class="btn btn-primary" id="saveSettingsBtn">Save</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+    document.getElementById('saveSettingsBtn').addEventListener('click', async ()=>{
+      geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
+      await saveSettings();
+      closeModal();
+      showToast(geminiApiKey ? 'Gemini key saved' : 'Gemini key cleared');
+    });
+  }
+
+  const THEMES = [
+    { id: 'paper',      label: 'Paper',  swatch: ['#F2F0EA', '#1E2A3A', '#B9862A'] },
+    { id: 'theme-dark',  label: 'Ink',    swatch: ['#14171D', '#ECE9E1', '#E3B463'] },
+    { id: 'theme-sepia', label: 'Sepia',  swatch: ['#F4ECDC', '#3B2F22', '#A8672B'] },
+    { id: 'theme-slate', label: 'Slate',  swatch: ['#EEF1F5', '#1B2733', '#4C6FA5'] }
+  ];
+
+  function applyTheme(){
+    THEMES.forEach(t=> document.body.classList.remove(t.id));
+    if(themeName !== 'paper') document.body.classList.add(themeName);
+    const btn = document.getElementById('themeToggleBtn');
+    if(btn) btn.innerHTML = ICON.palette;
+  }
+
+  function setTheme(id){
+    themeName = id;
+    applyTheme();
+    saveSettings();
+    closeModal();
+  }
+
+  function openThemePicker(){
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.id = 'modalOverlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <h3>Theme</h3>
+        <div class="theme-grid" id="themeGrid"></div>
+        <div class="modal-actions" style="justify-content:flex-end;">
+          <button class="btn btn-ghost" id="cancelModalBtn">Close</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+
+    const grid = document.getElementById('themeGrid');
+    grid.innerHTML = THEMES.map(t=>`
+      <button type="button" class="theme-option ${themeName===t.id?'active':''}" data-theme="${t.id}">
+        <span class="theme-swatch" style="background:${t.swatch[0]};">
+          <span class="dot" style="background:${t.swatch[2]};"></span>
+          <span class="dot" style="background:${t.swatch[1]};"></span>
+        </span>
+        <span class="theme-name">${t.label}</span>
+      </button>
+    `).join('');
+    grid.querySelectorAll('.theme-option').forEach(btn=>{
+      btn.addEventListener('click', ()=> setTheme(btn.dataset.theme));
+    });
+  }
+
+  function buildExportPayload(){
+    return {
+      app: 'Marginalia',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      sortMode,
+      entries
+    };
+  }
+
+  function exportFilename(){
+    return `marginalia-words-${new Date().toISOString().slice(0,10)}.json`;
+  }
+
+  function downloadExportFile(){
+    const payload = buildExportPayload();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = exportFilename();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=> URL.revokeObjectURL(url), 1000);
+    showToast(`Exported ${entries.length} word${entries.length===1?'':'s'}`);
+  }
+
+  async function shareExportFile(){
+    const payload = buildExportPayload();
+    const file = new File([JSON.stringify(payload, null, 2)], exportFilename(), {type:'application/json'});
+    if(!navigator.canShare || !navigator.canShare({files:[file]})){
+      showToast("Sharing isn't supported in this browser — downloading instead");
+      downloadExportFile();
+      return;
+    }
+    try{
+      await navigator.share({
+        files: [file],
+        title: 'Marginalia word export',
+        text: `${entries.length} word${entries.length===1?'':'s'} from my Marginalia notebook`
+      });
+    }catch(e){
+      if(e.name !== 'AbortError') showToast('Could not open the share sheet');
+    }
+  }
+
+  function openExportChoice(){
+    if(entries.length === 0){ showToast('No words to export yet'); return; }
+    const canShareFiles = !!(navigator.share && navigator.canShare);
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.id = 'modalOverlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <h3>Export your words</h3>
+        <div class="field-hint" style="margin-bottom:16px;">${entries.length} word${entries.length===1?'':'s'} ready to export.</div>
+        <button class="btn btn-primary" id="exportDownloadBtn" style="width:100%;margin-bottom:10px;">Download file</button>
+        <button class="btn btn-ghost" id="exportShareBtn" style="width:100%;" ${canShareFiles?'':'disabled'}>Share / Email…</button>
+        ${!canShareFiles ? `<div class="field-hint" style="margin-top:8px;">Direct sharing isn't supported in this browser — use Download, then attach the file to an email yourself.</div>` : ''}
+        <div class="modal-actions" style="justify-content:flex-end;">
+          <button class="btn btn-ghost" id="cancelModalBtn">Close</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+    document.getElementById('exportDownloadBtn').addEventListener('click', ()=>{ downloadExportFile(); closeModal(); });
+    if(canShareFiles){
+      document.getElementById('exportShareBtn').addEventListener('click', async ()=>{ closeModal(); await shareExportFile(); });
+    }
+  }
+
+  function handleImportFile(e){
+    const file = e.target.files && e.target.files[0];
+    e.target.value = ''; // reset so the same file can be re-picked later
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      let data;
+      try{ data = JSON.parse(reader.result); }
+      catch(err){ showToast('That file isn\'t valid JSON'); return; }
+
+      const incoming = Array.isArray(data) ? data : data.entries;
+      if(!Array.isArray(incoming)){ showToast('This file doesn\'t look like a Marginalia export'); return; }
+
+      const existingWords = new Set(entries.map(x=>x.word.toLowerCase()));
+      let added = 0, skipped = 0;
+      const maxOrder0 = entries.reduce((m,x)=> Math.max(m, x.order||0), -1);
+      let nextOrder = maxOrder0 + 1;
+
+      incoming.forEach(raw=>{
+        if(!raw || typeof raw.word !== 'string' || !raw.word.trim()){ return; }
+        if(existingWords.has(raw.word.toLowerCase())){ skipped++; return; }
+        entries.push({
+          id: uid(),
+          word: raw.word.trim(),
+          phonetic: typeof raw.phonetic === 'string' ? raw.phonetic : '',
+          audioUrl: typeof raw.audioUrl === 'string' ? raw.audioUrl : '',
+          meanings: Array.isArray(raw.meanings) ? raw.meanings.filter(m=>m && m.definition).map(m=>({
+            partOfSpeech: m.partOfSpeech || 'note',
+            definition: String(m.definition),
+            synonyms: Array.isArray(m.synonyms) ? m.synonyms : [],
+            antonyms: Array.isArray(m.antonyms) ? m.antonyms : []
+          })) : [],
+          myExamples: Array.isArray(raw.myExamples) ? raw.myExamples.filter(x=>typeof x==='string' && x.trim()) : [],
+          tags: Array.isArray(raw.tags) ? raw.tags.filter(x=>typeof x==='string' && x.trim()).map(t=>t.toLowerCase()) : [],
+          relatedForms: Array.isArray(raw.relatedForms) ? raw.relatedForms.filter(x=>typeof x==='string' && x.trim()) : [],
+          addedAt: raw.addedAt || Date.now(),
+          order: nextOrder++
+        });
+        existingWords.add(raw.word.toLowerCase());
+        added++;
+      });
+
+      await saveEntries();
+      renderList();
+      renderMain();
+      showToast(`Imported ${added} word${added===1?'':'s'}${skipped ? `, skipped ${skipped} already in your notebook` : ''}`);
+    };
+    reader.onerror = () => showToast('Could not read that file');
+    reader.readAsText(file);
+  }
+
+  /* ---------------- Import choice (JSON vs subtitles) ---------------- */
+  function openImportChoice(){
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.id = 'modalOverlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <h3>Import words</h3>
+        <button class="btn btn-primary" id="importJsonChoiceBtn" style="width:100%;margin-bottom:10px;">From a Marginalia export (.json)</button>
+        <button class="btn btn-ghost" id="importSrtChoiceBtn" style="width:100%;">From a movie subtitle file (.srt)</button>
+        <div class="field-hint" style="margin-top:8px;">Scans the subtitles and picks out words that look worth learning — you choose which ones to keep.</div>
+        <div class="modal-actions" style="justify-content:flex-end;">
+          <button class="btn btn-ghost" id="cancelModalBtn">Close</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+    document.getElementById('importJsonChoiceBtn').addEventListener('click', ()=>{
+      closeModal();
+      document.getElementById('importFileInput').click();
+    });
+    document.getElementById('importSrtChoiceBtn').addEventListener('click', ()=>{
+      closeModal();
+      document.getElementById('srtFileInput').click();
+    });
+  }
+
+  /* ---------------- Subtitle scanning ---------------- */
+  const COMMON_ENGLISH_WORDS = new Set(`
+    the be to of and a in that have i it for not on with he as you do at
+    this but his by from they we say her she or an will my one all would
+    there their what so up out if about who get which go me when make can
+    like time no just him know take people into year your good some could
+    them see other than then now look only come its over think also back
+    after use two how our work first well way even new want because any
+    these give day most us is was are been has had were said did having
+    may might must shall should am being more here very off own same too
+    such again further once both each few those whom why where before
+    above below between during under don didn doesn isn aren wasn weren
+    hasn haven hadn won wouldn shan shouldn couldn mustn needn ok okay
+    yeah yes hey oh uh um well gonna wanna gotta huh hmm ah oops whoa
+    right alright thing things something anything everything nothing
+    someone anyone everyone nobody guy guys lot lots really actually
+    maybe probably always never every much many little bit sure kind
+    sort thank thanks please sorry hello hi bye goodbye come came coming
+    went going gone get gets getting got done doing let lets let's tell
+    told telling ask asked asking talk talked talking look looked
+    looking want wanted wanting need needed needing put putting keep
+    kept keeping seem seemed seeming feel felt feeling find found finding
+    give gave given giving turn turned turning start started starting
+    show showed shown showing hear heard hearing bring brought bringing
+    happen happened happening call called calling try tried trying leave
+    left leaving move moved moving live lived living believe believed
+    stand stood standing lose lost losing pay paid paying meet met
+    meeting include included including continue continued continuing
+    set setting learn learned learning change changed changing lead led
+    leading understand understood understanding watch watched watching
+    follow followed following stop stopped stopping create created
+    creating speak spoke speaking read reading allow allowed allowing add
+    added adding spend spent spending grow grew growing open opened
+    opening walk walked walking win won winning offer offered offering
+    remember remembered remembering consider considered considering
+    appear appeared appearing buy bought buying wait waited waiting serve
+    served serving die died dying send sent sending build built building
+    stay stayed staying fall fell falling cut cutting reach reached
+    reaching kill killed killing raise raised raising pass passed passing
+    sell sold selling decide decided deciding return returned returning
+    explain explained explaining hope hoped hoping develop developed
+    developing carry carried carrying break broke breaking receive
+    received receiving agree agreed agreeing support supported supporting
+    hit hitting produce produced producing eat ate eating cover covered
+    covering catch caught catching draw drew drawing choose chose choosing
+    yourself myself himself herself itself ourselves themselves
+  `.trim().split(/\s+/));
+
+  function parseSrtWords(text){
+    const cleaned = text
+      .replace(/\r/g, '')
+      .replace(/^\d+\s*$/gm, '')                          // sequence numbers
+      .replace(/\d{2}:\d{2}:\d{2}[,.]\d{3}.*-->.*/g, '')   // timestamps
+      .replace(/<[^>]+>/g, '')                             // <i>, <b> etc
+      .replace(/\{[^}]*\}/g, '');                          // {\an8} style tags
+
+    const counts = new Map();
+    const matches = cleaned.toLowerCase().match(/[a-z']+/g) || [];
+    matches.forEach(w=>{
+      const word = w.replace(/^'+|'+$/g, '');
+      if(word.length < 4) return;
+      if(COMMON_ENGLISH_WORDS.has(word)) return;
+      counts.set(word, (counts.get(word)||0) + 1);
+    });
+
+    const known = new Set();
+    entries.forEach(e=>{
+      known.add(e.word.toLowerCase());
+      (e.relatedForms||[]).forEach(f=> known.add(f.toLowerCase()));
+    });
+
+    return Array.from(counts.entries())
+      .filter(([w])=> !known.has(w))
+      .sort((a,b)=> b[1]-a[1])
+      .slice(0, 150)
+      .map(([w])=> w);
+  }
+
+  async function scanSubtitleWords(candidates){
+    const schema = { type:'OBJECT', properties:{ words:{ type:'ARRAY', items:{ type:'STRING' } } }, required:['words'] };
+    const prompt = `Here is a list of words extracted from a movie/show's subtitles: ${candidates.join(', ')}.
+From this list, return only the words that would genuinely be worth an intermediate English learner adding to their personal vocabulary list.
+Exclude: proper nouns/names, filler or interjection-like words, misspellings or OCR/subtitle artifacts, and words that are actually very basic despite appearing on this list.
+Return only words that appeared in the given list, spelled exactly as given. Respond with JSON only, matching the schema.`;
+    const result = await callGeminiWithFallback(prompt, schema);
+    const set = new Set(candidates);
+    return (result.words || []).map(w=>w.trim().toLowerCase()).filter(w=> set.has(w));
+  }
+
+  function handleSrtFile(e){
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    if(!ensureGeminiKey()) return;
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const candidates = parseSrtWords(String(reader.result));
+      if(candidates.length === 0){
+        showToast("Couldn't find any new learnable words in that file");
+        return;
+      }
+      showToast(`Scanning ${candidates.length} candidate words with Gemini…`);
+      try{
+        const selected = await scanSubtitleWords(candidates);
+        if(selected.length === 0){
+          showToast("Gemini didn't flag any words worth learning from this file");
+          return;
+        }
+        const sourceTag = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0,40);
+        openSrtResultsModal(selected, sourceTag);
+      }catch(err){
+        showToast(err.message || 'Something went wrong scanning that file');
+      }
+    };
+    reader.onerror = () => showToast('Could not read that file');
+    reader.readAsText(file);
+  }
+
+  function openSrtResultsModal(words, sourceTag){
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.id = 'modalOverlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <h3>Words worth learning</h3>
+        <div class="field-hint" style="margin-bottom:12px;">Found ${words.length} candidate word${words.length===1?'':'s'}. Uncheck any you don't want, then add the rest — they'll be quick-added (tagged "${escapeHtml(sourceTag)}") so you can look up meanings later.</div>
+        <div id="srtWordList" style="max-height:340px; overflow-y:auto; border:1px solid var(--rule); border-radius:8px; padding:8px 12px;"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="cancelModalBtn">Cancel</button>
+          <div class="right">
+            <button class="btn btn-primary" id="srtAddSelectedBtn">Add selected</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const listEl = document.getElementById('srtWordList');
+    listEl.innerHTML = words.map((w,i)=>`
+      <label style="display:flex; align-items:center; gap:8px; padding:5px 0; font-size:13.5px; cursor:pointer;">
+        <input type="checkbox" class="srt-word-check" data-idx="${i}" checked>
+        ${escapeHtml(w)}
+      </label>
+    `).join('');
+
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+    document.getElementById('srtAddSelectedBtn').addEventListener('click', async ()=>{
+      const checked = Array.from(listEl.querySelectorAll('.srt-word-check:checked')).map(cb=> words[+cb.dataset.idx]);
+      if(checked.length === 0){ showToast('Nothing selected'); return; }
+      let added = 0;
+      checked.forEach(w=>{
+        if(findRelatedExistingEntry(w)) return;
+        pushNewEntry({ word: w, tags: sourceTag ? [sourceTag] : [] });
+        added++;
+      });
+      await saveEntries();
+      renderList();
+      closeModal();
+      showToast(`Added ${added} word${added===1?'':'s'}${added < checked.length ? ` (skipped ${checked.length-added} already saved)` : ''}`);
+    });
+  }
+
+  function setSortMode(mode){
+    sortMode = mode;
+    document.getElementById('sortAlphaBtn').classList.toggle('active', mode==='alpha');
+    document.getElementById('sortCustomBtn').classList.toggle('active', mode==='custom');
+    if(mode === 'custom'){
+      entries.forEach((e,i)=>{ if(e.order===undefined) e.order = i; });
+    }
+    saveSettings();
+    saveEntries();
+    renderList();
+  }
+
+  /* ---------------- Init ---------------- */
+  async function init(){
+    try{
+      wireStatic();
+      document.getElementById('sortAlphaBtn').classList.toggle('active', sortMode==='alpha');
+      document.getElementById('sortCustomBtn').classList.toggle('active', sortMode==='custom');
+      await loadAll();
+      if(geminiModel && geminiModel !== GEMINI_MODEL_CANDIDATES[0]){
+        geminiModel = ''; // re-check candidates now that the priority order changed
+        saveSettings();
+      }
+      entries.forEach((e,i)=>{ if(e.order===undefined) e.order = i; });
+      applyTheme();
+      document.getElementById('sortAlphaBtn').classList.toggle('active', sortMode==='alpha');
+      document.getElementById('sortCustomBtn').classList.toggle('active', sortMode==='custom');
+      renderList();
+      renderMain();
+      if(!hasAnyStorage){
+        showToast('Heads up: no persistent storage detected — your words won\'t be saved after you close this.');
+      }
+    }catch(err){
+      showFatalError(err && err.message ? err.message : String(err));
+    }
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<script>
+  // Registers the service worker so Chrome/Android and other browsers treat
+  // this as an installable, offline-capable app. Silently does nothing if
+  // opened as a local file or over plain HTTP, where service workers aren't
+  // allowed — the app still works fine without it, just without install/offline.
+  if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+    window.addEventListener('load', ()=>{
+      navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+    });
+  }
+</script>
+</body>
+</html>
